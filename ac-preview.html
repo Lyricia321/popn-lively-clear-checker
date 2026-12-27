@@ -51,11 +51,20 @@
       .ac-card.compact .ac-art:has(span) { padding: 2px; min-height: 24px; }
       .ac-card.compact .ac-art:has(span) span:first-child { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.1; overflow-wrap: anywhere; }
       .ac-card.compact .ac-art:has(span) span:last-child { display: none; }
-      .ac-card.compact { padding: 0; background: #0a1522; }
+      .ac-card.compact { padding: 0; border: none; border-radius: 0; background: transparent; gap: 2px; }
+      .ac-card.compact .ac-tag {
+        display: grid;
+        place-items: center;
+        aspect-ratio: 1;
+        background: #0a1522;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+      }
+      .ac-card.compact .ac-tag.framed { border-width: 1.5px; }
       .ac-card.compact .ac-tag { width: 21%; font-size: 9px; }
       .ac-card.compact .ac-art span { font-size: 8px; }
-      .ac-card.wide { padding: 6px; min-height: 64px; font-size: 13px; gap: 8px; }
-      .ac-card.wide .ac-tag { font-size: 15px; width: 46px; }
+      .ac-card.wide { padding: 6px; min-height: 64px; font-size: 13px; gap: 8px; border-radius: 12px; border-color: var(--border); }
+      .ac-card.wide .ac-tag { font-size: 15px; width: 60px; border-radius: 8px; border: 1px solid var(--border); aspect-ratio: 1; display: grid; place-items: center; }
       .ac-card.wide .ac-title { overflow-wrap: anywhere; }
       .table-stats {
         display: grid;
@@ -153,7 +162,7 @@ function ArcadeCard({song,difficulty,compact=false,framed=false}) {
   const rating=index.value===null?(lc(song,difficulty)?"指数未定":""):[index.band,mg(index.value)].filter(Boolean).join(" ");
   const description=[song.title,song.genre,song.artist,level,rating,song.acChart?"AC限定譜面":"AC限定"].filter(Boolean).join(" / ");
   return H("li",{className:"ac-card "+(compact?"compact":"wide"),title:description,"aria-label":description,children:[
-    p("span",{className:"ac-tag",style:framed?{borderBottom:"2px solid "+Wo(difficulty).color}:undefined,children:"AC"}),
+    p("span",{className:"ac-tag"+(framed?" framed":""),style:framed?{borderColor:Wo(difficulty).color}:undefined,children:"AC"}),
     H("div",{className:"min-w-0 flex-1",children:[
       p(Sg,{song,className:"ac-art"}),
       !compact&&H("div",{className:"ac-title text-xs",children:[
