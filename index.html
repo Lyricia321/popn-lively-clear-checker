@@ -204,7 +204,10 @@ function RecordEditor({row,onClose,onSave}) {
   const changed=draft.lamp!==original.lamp || draft.rank!==original.rank;
   return H("dialog",{ref:dialog,className:"record-editor","aria-label":song.title+"の記録を編集",
     onCancel:onClose,children:[
-      p("h2",{className:"mb-2 text-sm font-black",children:song.title}),
+      H("div",{className:"mb-2",children:[
+        p("h2",{className:"text-sm font-black",children:song.title}),
+        song.genre?.trim()&&p("p",{className:"text-xs font-bold text-[var(--dim)]",children:song.genre})
+      ]}),
       p(Ag,{song,difficulty,selection:draft,onClose,
         onPickLamp:lamp=>setDraft(previous=>({...previous,lamp})),
         onPickRank:rank=>setDraft(previous=>({...previous,rank}))}),
