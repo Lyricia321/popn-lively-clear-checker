@@ -205,8 +205,8 @@ function RecordEditor({row,onClose,onSave}) {
   return H("dialog",{ref:dialog,className:"record-editor","aria-label":song.title+"の記録を編集",
     onCancel:onClose,children:[
       H("div",{className:"mb-2",children:[
-        p("h2",{className:"text-sm font-black",children:song.title}),
-        song.genre?.trim()&&p("p",{className:"text-xs font-bold text-[var(--dim)]",children:song.genre})
+        song.genre?.trim()&&p("p",{className:"text-xs font-bold text-[var(--dim)]",children:song.genre}),
+        p("h2",{className:"text-sm font-black",children:song.title})
       ]}),
       p(Ag,{song,difficulty,selection:draft,onClose,
         onPickLamp:lamp=>setDraft(previous=>({...previous,lamp})),
