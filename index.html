@@ -172,7 +172,7 @@ function ArcadeCard({song,difficulty,compact=false,framed=false}) {
   const status=song.acChart?"AC限定譜面":"AC限定曲";
   const description=[song.title,song.genre,song.artist,level,rating,status].filter(Boolean).join(" / ");
   return H("li",{className:"ac-card "+(compact?"compact":"wide"),title:description,"aria-label":description,children:[
-    p("span",{className:"ac-tag"+(framed?" framed":""),style:framed?{borderColor:Wo(difficulty).color}:undefined,
+    p("span",{className:"ac-tag opacity-45 saturate-50"+(framed?" framed":""),style:framed?{borderColor:Wo(difficulty).color}:undefined,
       children:p(lu,{medal:{shape:"none",stroke:"#ffd788",label:status},size:compact?48:46,mark:"AC"})}),
     H("div",{className:"min-w-0 flex-1",children:[
       p(Sg,{song,className:"ac-art"}),
