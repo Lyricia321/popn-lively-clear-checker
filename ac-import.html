@@ -40,15 +40,19 @@ small{color:#b1c9dc}
 <li>公式サイトで登録したブックマークを実行します。Lv別一覧以外では、取り込むLvを入力します。AndroidのChromeではアドレスバーに登録名を入力し、候補のブックマークを選びます。</li>
 <li>新しいタブで点数・メダル・ランクを確認します。</li>
 </ol>
-<details>
-<summary>成績を貼り付ける</summary>
-<p>別タブに渡せないときは公式タブの「成績をコピー」を押し、ここに貼り付けてください。</p>
-<textarea id="paste" rows="3" aria-label="コピーしたACの成績"></textarea>
-<button id="import">照合する</button>
-</details>
+<button id="manual">成績を貼り付ける</button>
 <p><small>試作版は照合までです。成績はページを閉じると消えます。</small></p>
 </section>
 <p id="status" role="status"></p>
+<section id="transfer" hidden>
+<h2>成績を受け取る</h2>
+<p>Chromeの公式サイトに戻り、「成績をコピー」を押してください。ここに戻って、下のボタンで読み込みます。</p>
+<button id="clipboard">コピーした成績を読み込む</button>
+<p>手動で貼り付ける場合</p>
+<textarea id="paste" rows="3" aria-label="コピーしたACの成績"></textarea>
+<button id="import">照合する</button>
+</section>
+<p><a href="./">Livelyチェッカーに戻る</a></p>
 <section id="review" hidden>
 <p><small>確認用の試作版です。成績は保存されません。</small></p>
 <input type="search" id="filter" placeholder="曲名で絞り込み" aria-label="曲名で絞り込み">
@@ -61,20 +65,45 @@ const statusLine = byId('status');
 const official = 'https://p.eagate.573.jp';
 const openerTab = window.opener;
 const receiving = location.hash === '#receive';
+const standalone = window.matchMedia?.('(display-mode: standalone)').matches;
+function showTransfer() {
+  byId('setup').hidden=true;
+  byId('transfer').hidden=false;
+}
+function readScores(text) {
+  try {
+    showScores(JSON.parse(text));
+    byId('paste').value='';
+  } catch {
+    statusLine.textContent='成績を読み取れませんでした。公式画面の「成績をコピー」からやり直してください。';
+  }
+}
+byId('manual').onclick=showTransfer;
+byId('import').onclick=()=>readScores(byId('paste').value);
+byId('clipboard').onclick=async()=>{
+  try {
+    readScores(await navigator.clipboard.readText());
+  } catch {
+    statusLine.textContent='下の欄を長押しして貼り付け、「照合する」を押してください。';
+  }
+};
 if (receiving && openerTab) {
   statusLine.textContent = '公式サイトからの成績を待っています…';
   window.addEventListener('message', receive);
   openerTab.postMessage('popn-ac-ready', official);
+} else if (receiving || location.hash==='#paste' || standalone) {
+  showTransfer();
+  if (standalone && !receiving) {
+    const setupLink=document.createElement('a');
+    setupLink.textContent='ブックマークを設定する';
+    setupLink.href='#setup';
+    setupLink.onclick=()=>{byId('transfer').hidden=true;byId('setup').hidden=false;};
+    byId('transfer').append(setupLink);
+  }
 } else {
   byId('setup').hidden=false;
-  if (receiving) statusLine.textContent='公式タブに戻り、成績をコピーして「成績を貼り付ける」を使ってください。';
-  byId('import').onclick=()=>{
-    try {
-      showScores(JSON.parse(byId('paste').value));
-    } catch {
-      statusLine.textContent='成績を読み取れませんでした。コピーした内容をすべて貼り付けてください。';
-    }
-  };
+}
+if (!receiving) {
   byId('code').value="javascript:(()=>{function parseScorePage(bytes) { const ranks = { s_plus: 'S+', s: 'S', a3: 'AAA', a2_plus: 'AA+', a2: 'AA', a1_plus: 'A+', a1: 'A', b_plus: 'B+', b: 'B', c: 'C', d: 'D', e: 'E' }; const medals = { a: '金星', b: '銀星', c: '銀菱', d: '銀丸', e: '銅星', f: '銅菱', g: '銅丸', h: '黒星', i: '黒菱', j: '黒丸', k: '緑丸', l: '橙四葉' }; const text = new TextDecoder().decode(bytes); const html = text.includes('�') ? new TextDecoder('shift_jis').decode(bytes) : text; const pageDoc = document.createElement('template'); pageDoc.innerHTML = html; const tableRoot = pageDoc.content; const tables = tableRoot.querySelectorAll('.mu_list_lv_table'); const count = tableRoot.getElementById('s_page')?.children.length; if (tables.length !== 1 || !count || count > 100) throw new Error('公式のLv別曲データを確認してください。'); const rows = tables[0].querySelectorAll('li:not(.st_th)'); if (!rows.length) throw new Error('ページに曲データが見つかりません。'); const data = []; const titles = []; for (const row of rows) { const song = row.children[0]?.querySelector('a')?.textContent.trim(); const raw = row.children[3]?.querySelector('p')?.textContent.trim().normalize('NFKC'); if (!song || raw === undefined) throw new Error('曲名または点数を読み取れませんでした。'); titles.push(song); if (!raw || /^[-ー―]+$/.test(raw)) continue; if (!/^[0-9]+(?:,[0-9]{3})*$/.test(raw)) throw new Error('点数の形式を確認してください。'); const score = Number(raw.replaceAll(',', '')); if (score > 100000) throw new Error('点数の範囲を確認してください。'); if (!score) continue; const icons = row.children[3].querySelectorAll('img'); const medal = icons[0]?.getAttribute('src')?.match(/meda_([a-l])\\.png/i)?.[1]; const rank = icons[1]?.getAttribute('src')?.match(/rank_([a-z0-9_]+)\\.png/i)?.[1]; data.push({ song, score, rank: ranks[rank] ?? '', medal: medals[medal] ?? '' }); } return { count, data, signature: JSON.stringify(titles) }; }  async function sendArcadeScores() { if (location.origin !== 'https://p.eagate.573.jp' || !location.pathname.startsWith('/game/popn/popn29/')) { alert('ハイチアの「プレーデータ」→「曲データ」で、Lv別の曲一覧を開いてください。'); return; } const path = '/game/popn/popn29/playdata/mu_lv.html'; const current = location.pathname === path ? new URL(location.href).searchParams.get('lv') : null; const selected = current || prompt('取り込むレベルを入力してください（1〜50）'); if (!selected) return; const lv = Number(selected); if (!Number.isInteger(lv) || lv \u003c 1 || lv > 50) { alert('レベルを1〜50の整数で入力してください。'); return; } const lock = 'popnLivelyImportPending'; if (document.documentElement.dataset[lock]) return; document.documentElement.dataset[lock] = '1'; const target = 'https://lyricia321.github.io'; const pageUrl = target + '/popn-lively-clear-checker/ac-import.html'; const receiver = window.open(pageUrl + '#receive', '_blank'); let ready = false; let received = false; function listen(event) { if (event.origin !== target || event.source !== receiver) return; if (event.data === 'popn-ac-ready') ready = true; if (event.data === 'popn-ac-received') received = true; } window.addEventListener('message', listen); async function waitFor(check) { const deadline = Date.now() + 8000; while (!check() && receiver && !receiver.closed && Date.now() \u003c deadline) { await new Promise(resolve => setTimeout(resolve, 150)); } return check(); } function showTransfer(result) { const panel = document.createElement('dialog'); panel.style.cssText = 'padding:20px;max-width:85vw;color:#eef6fc;background:#0d1b28;border-radius:14px;font:16px/1.6 sans-serif'; const info = document.createElement('p'); info.textContent = 'Lv'+lv+'の成績を取得しました。コピーして、チェッカーの「成績を貼り付ける」に貼り付けてください。'; const field = document.createElement('textarea'); field.value = JSON.stringify(result); field.readOnly = true; field.style.cssText = 'width:100%;height:4em;box-sizing:border-box'; const copy = document.createElement('button'); copy.textContent = '成績をコピー'; copy.onclick = async () => { field.select(); try { await navigator.clipboard.writeText(field.value); info.textContent = 'コピーしました。チェッカーを開いて貼り付けてください。'; } catch { info.textContent = '選択した文字をコピーしてください。'; } }; const open = document.createElement('a'); open.href = pageUrl; open.textContent = 'チェッカーを開く'; open.style.cssText = 'color:#8be7fe;display:block;padding:12px 0'; const exit = document.createElement('button'); exit.textContent = '閉じる'; exit.onclick = () => panel.close(); panel.onclose = () => panel.remove(); panel.append(info,field,copy,open,exit); document.body.append(panel); panel.showModal(); } async function loadPage(page) { const url = new URL(path, location.origin); url.search = new URLSearchParams({ version: '-1', bemani: '0', category: '0', keyword: '', sort: '', sort_type: 'up', page: String(page), lv: String(lv) }); const response = await fetch(url, { mode: 'same-origin', redirect: 'error', signal: AbortSignal.timeout(20000) }); if (!response.ok) throw new Error(\"公式サイトの応答 \"+response.status); const bytes = await response.arrayBuffer(); return parseScorePage(bytes); } let page = 1; try { const first = await loadPage(0); receiver?.postMessage({type:'popn-ac-progress',lv,page:1,count:first.count},target); const data = first.data; const pages = new Set([first.signature]); for (let i = 1; i \u003c first.count; i++) { await new Promise(resolve => setTimeout(resolve, 600)); page = i+1; const next = await loadPage(i); if (next.count !== first.count || pages.has(next.signature)) throw new Error(\"ページの重複またはページ数の変更を検出しました。\"); pages.add(next.signature); data.push(...next.data); receiver?.postMessage({type:'popn-ac-progress',lv,page:i+1,count:first.count},target); } if (!data.length) { throw new Error('このLvでプレー済みのスコアは見つかりませんでした。'); } const result = { app: 'popn-ac-scores', version: 1, timestamp: Date.now(), levels: [{ lv, data }] }; if (await waitFor(() => ready)) { receiver.postMessage({type:'popn-ac-scores',result},target); if (await waitFor(() => received)) return; } receiver?.postMessage({type:'popn-ac-error',message:'公式タブに戻り、成績をコピーしてください。'},target); showTransfer(result); } catch (error) { const message = 'Lv'+lv+'・'+page+'ページ目：'+(error.message || '曲データを取得できませんでした。')+' 公式サイトでログイン状態と点数の表示を確認してください。'; receiver?.postMessage({type:'popn-ac-error',message},target); alert(message); } finally { window.removeEventListener('message',listen); delete document.documentElement.dataset[lock]; } }  sendArcadeScores()})()";
   byId('copy').onclick=async()=>{
     const field=byId('code');
@@ -98,6 +127,7 @@ function receive(event) {
   window.removeEventListener('message', receive);
   if (data.type==='popn-ac-error') {
     statusLine.textContent=data.message;
+    showTransfer();
     return;
   }
   try {
@@ -132,6 +162,7 @@ function showScores(result) {
       for(const item of list.children) item.hidden=!item.firstChild.textContent.toLowerCase().includes(query);
     };
     byId('setup').hidden=true;
+    byId('transfer').hidden=true;
 }
 var ta=[{key:"easy",label:"EASY",color:"#1e9e5a",lvMin:2,lvMax:23},{key:"normal",label:"NORMAL",color:"#2f6fd0",lvMin:10,lvMax:37},{key:"hyper",label:"HYPER",color:"#d98a1f",lvMin:19,lvMax:48},{key:"ex",label:"EX",color:"#e6004f",lvMin:28,lvMax:50}],Wo=(l)=>ta.find((a)=>a.key===l)??ta[3],xl=(l)=>Wo(l).label,Xl=(l,a)=>a==="easy"?l.easy:a==="normal"?l.normal:a==="hyper"?l.hard:l.ex;const ON=["easy","normal","hyper","ex"];
 function matchArcadeScores(file, songs) {
