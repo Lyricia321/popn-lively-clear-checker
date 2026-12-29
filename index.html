@@ -219,7 +219,7 @@ const acToggle=p("button",{type:"button","aria-pressed":showAC,onClick:()=>setSh
       className:scopeButtonClass,
       children:showAC&&filter?"AC 絞込中":showAC?"AC ON":"AC OFF"});
 const acLegend=showAC&&!filter&&p("p",{className:"mt-1 text-[11px] leading-relaxed text-[var(--dim)]",
-  children:"「AC」はゲームセンター版だけの曲・譜面です。"});
+  children:["「AC」はゲームセンター版だけの曲・譜面です。",p("a",{href:"./ac-import.html#records",className:"ml-2 font-bold text-[var(--accent)] underline",children:"ACの記録"})]});
 function statusButtons(failed,unplayed) {
   return ["未クリア","未プレイ"].map((label,index)=>{
     const count=index===0?failed:unplayed;

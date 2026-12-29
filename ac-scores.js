@@ -54,14 +54,20 @@ async function sendArcadeScores() {
   }
   const panel = document.createElement('dialog');
   panel.id = 'popn-ac-progress';
-  panel.style.cssText = 'display:block;position:fixed;inset:0;margin:auto;padding:20px;width:85vw;max-width:380px;box-sizing:border-box;color:white;background:rgb(13,27,40);border-radius:14px;font:16px/1.6 sans-serif;z-index:2147483647';
+  panel.style.cssText = 'position:fixed;inset:0;margin:auto;padding:20px;width:85vw;max-width:380px;box-sizing:border-box;color:white;background:#0d1b28;border:1px solid #31506c;border-radius:18px;font:16px/1.5 system-ui,sans-serif;z-index:2147483647;box-shadow:0 12px 40px #0005';
+  const buttonStyle = 'display:block;box-sizing:border-box;width:100%;min-height:48px;border:0;border-radius:12px;text-align:center;font:700 16px/1.5 system-ui,sans-serif;padding:12px;margin:12px 0 0;text-decoration:none;cursor:pointer';
+  const heading = document.createElement('h2');
+  heading.style.cssText = 'margin:0;text-align:center;color:#a9bfd1;font:700 14px/1.5 system-ui,sans-serif';
+  heading.textContent = 'ACスコア　Lv'+lv;
   const info = document.createElement('p');
-  info.textContent = 'Lv'+lv+'の成績を取得中…';
+  info.style.cssText = 'margin:8px 0 20px;text-align:center;font:800 22px/1.5 system-ui,sans-serif;color:white';
+  info.textContent = '成績を取得中…';
   const exit = document.createElement('button');
   exit.textContent = '閉じる';
+  exit.style.cssText = buttonStyle+';background:transparent;color:#c6d9ea;font-size:14px';
   exit.onclick = () => panel.close();
   panel.onclose = () => panel.remove();
-  panel.append(info,exit);
+  panel.append(heading,info,exit);
   document.body.append(panel);
   panel.showModal();
   async function loadPage(page) {
@@ -80,7 +86,7 @@ async function sendArcadeScores() {
     for (let i = 1; i < first.count; i++) {
       if (!panel.open) return;
       page = i+1;
-      info.textContent = 'Lv'+lv+'の成績を取得中… '+page+'／'+first.count+'ページ';
+      info.textContent = '取得中　'+page+'／'+first.count+'ページ';
       await new Promise(resolve => setTimeout(resolve, 600));
       const next = await loadPage(i);
       if (next.count !== first.count || pages.has(next.signature)) throw new Error('ページの重複またはページ数の変更を検出しました。');
@@ -89,27 +95,34 @@ async function sendArcadeScores() {
     }
     if (!data.length) throw new Error('プレー済みのスコアがありません。');
     const result = { app:'popn-ac-scores',version:1,timestamp:Date.now(),levels:[{lv,data}] };
-    info.textContent = 'Lv'+lv+'の成績を'+data.length+'件取得しました。';
+    info.textContent = data.length+'譜面を取得しました';
     const field = document.createElement('textarea');
     field.value = JSON.stringify(result);
     field.readOnly = true;
-    field.style.cssText = 'width:100%;height:4em;box-sizing:border-box';
+    field.style.cssText = 'display:none;width:100%;height:4em;box-sizing:border-box';
     const copy = document.createElement('button');
     copy.textContent = '成績をコピー';
+    copy.style.cssText = buttonStyle+';background:#e6004f;color:white';
     copy.onclick = async () => {
-      field.select();
       try {
         await navigator.clipboard.writeText(field.value);
-        info.textContent = 'コピーしました。「チェッカーを開く」を押してください。';
+        info.textContent = data.length+'譜面をコピーしました';
+        field.style.display='none';
+        copy.textContent='もう一度コピー';
+        copy.style.background='#1e344c';
+        open.style.display='block';
       } catch {
+        field.style.display='block';
+        field.select();
+        open.style.display='block';
         info.textContent = '選択した文字をコピーしてください。';
       }
     };
     const open = document.createElement('a');
     open.href = 'https://lyricia321.github.io/popn-lively-clear-checker/ac-import.html'+String.fromCharCode(35)+'paste';
     open.textContent = 'チェッカーを開く';
-    open.style.cssText = 'color:lightblue;display:block;padding:12px 0';
-    panel.append(field,copy,open,exit);
+    open.style.cssText = buttonStyle+';background:#e6004f;color:white;display:none';
+    panel.append(field,open,copy,exit);
   } catch (error) {
     info.textContent = 'Lv'+lv+'・'+page+'ページ目：'+(error.message || '取得に失敗しました。')+' 公式サイトでログイン状態と点数の表示を確認してください。';
   }
