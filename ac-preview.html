@@ -68,10 +68,6 @@
         display: block;
         width: 100%;
       }
-      .ac-card .ac-art.dimmed {
-        filter: brightness(.38) saturate(.65);
-      }
-      .ac-card .ac-art.dimmed:has(span) { filter: brightness(.78); }
       .ac-card.compact .ac-art:has(span) { padding: 2px; min-height: 24px; }
       .ac-card.compact .ac-art:has(span) span:first-child { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.1; overflow-wrap: anywhere; }
       .ac-card.compact .ac-art:has(span) span:last-child { display: none; }
@@ -99,7 +95,6 @@
       .ac-result-badge.large { width: 60px; border-radius: 8px; }
       .ac-result-badge.large > svg { width: 46px; }
       .ac-result-badge .ac-plus { font-size: 9px; font-weight: 900; color: white; text-shadow: 0 0 2px black; position: absolute; right: 0; top: 0; line-height: 1; }
-      .ac-card .ac-result-badge + div .ac-art.dimmed { filter: brightness(.78); }
       .ac-result-badge + div { min-width: 0; }
       .ac-result-badge + div img { width: 100%; }
       .ac-result-badge + div .ac-title { color: var(--text); }
@@ -245,7 +240,7 @@ function ArcadeBadge({record,compact,framed}){
     p("button",{type:"button",className:"w-full rounded-lg bg-[var(--surface2)] py-2 font-bold",onClick:()=>setOpen(false),children:"閉じる"})
   ]})]});
 }
-function ArcadeCard({song,difficulty,compact=false,framed=false,acSide=false}) {
+function ArcadeCard({song,difficulty,compact=false,framed=false}) {
   const level=xl(difficulty)+" Lv"+Xl(song,difficulty);
   const index=Zn(song,difficulty);
   const rating=index.value===null?(lc(song,difficulty)?"指数未定":""):[index.band,mg(index.value)].filter(Boolean).join(" ");
@@ -256,7 +251,7 @@ function ArcadeCard({song,difficulty,compact=false,framed=false,acSide=false}) {
     record?p(ArcadeBadge,{record,compact,framed}):p("span",{className:"ac-tag",style:arcadeFrame(difficulty,compact,framed),
       children:p(lu,{medal:{shape:"none",stroke:"#ffd788",label:status},size:compact?48:46,mark:"AC"})}),
     H("div",{className:"min-w-0 flex-1",children:[
-      p(Sg,{song,className:acSide?"ac-art":"ac-art dimmed"}),
+      p(Sg,{song,className:"ac-art"}),
       !compact&&H("div",{className:"ac-title text-xs",children:[
         p("span",{className:"font-black",children:song.title}),
         p("div",{children:[song.genre,song.artist,level,rating].filter(Boolean).join(" / ")}),
@@ -451,7 +446,7 @@ function wg({rows:l,acRows,scoreSwitch,tableScope,acLink,acSide,label:a,multiMod
   return H("section",{"aria-label":`${a}難易度表ビュー`,className:"mt-2",children:[H("div",{className:"mx-auto max-w-3xl",children:[H("div",{className:"flex items-center gap-1.5",children:[p("div",{className:"min-w-0 flex-1",children:p($N,{min:o,max:t,onChange:f})}),ja!==null&&p("button",{type:"button",onClick:()=>f(null,null),"aria-label":`${ja}のLv範囲を解除`,className:"min-h-[28px] shrink-0 whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-bold",children:"Lv範囲を解除"})]}),p("div",{className:"mt-1.5 grid grid-cols-8 gap-1 sm:grid-cols-12",role:"group","aria-label":`${a}難易度表のLv選択`,children:y.map((_)=>{let Y=x.get(_===null?"none":String(_)),rl=_===b;return p("button",{type:"button","aria-pressed":rl,"aria-label":`${_===null?`${a}なし`:`${a} Lv${_}`}の難易度表を表示${Y?`（全${Y.total}譜面${acSide?"":"・所持"+Y.owned+"譜面"}）`:""}`,title:Y?`全${Y.total}譜面${acSide?"":"・所持"+Y.owned+"譜面"}`:void 0,onClick:()=>u(_),className:`min-h-0 rounded-lg px-0.5 py-1.5 text-center font-black leading-tight text-white shadow-sm ${_===null?"col-span-2 text-[10px]":"text-[13px]"} ${rl?"ring-2 ring-[var(--text)] ring-offset-1 ring-offset-[var(--bg)]":""}`,style:{background:Jo(_,i)},children:_===null?`${a}なし`:_},_===null?"none":_)})}),H("div",{className:"mt-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 shadow-sm",children:[H("div",{className:"flex flex-wrap items-center gap-x-2 gap-y-1",children:[scoreSwitch,p("span",{className:"text-base font-black leading-tight",style:{color:Jo(b,i)},children:b===null?`${a}なし`:`Lv ${b}`}),H("span",{className:"text-xs font-bold text-[var(--dim)]",children:["クリア ",q,"／",d,extra.length?"・AC限定 "+extra.length:""]})]}),H("div",{className:"table-stats",children:[H("div",{role:"img","aria-label":`クリア率${V}%（クリア${q}／${d}譜面、うちパーフェクト${perfect}、フルコンボ${fullCombo}、未クリア${failed}、未プレイ${nu}）`,children:[p("span",{className:"stats-title font-black tracking-widest text-[var(--dim)]",children:"CLEAR"}),p("div",{className:"clear-chart","aria-hidden":true,style:{background:clearChart({perfect,fullCombo,cleared:q,failed,total:d})}}),H("span",{className:"clear-ratio font-black",children:[V,p("span",{className:"ml-0.5 text-[11px] font-bold text-[var(--dim)]",children:"%"})]})]}),H("div",{className:"min-w-0 flex-1",children:[p("span",{className:"stats-title font-black tracking-widest text-[var(--dim)]",children:"RANK"}),p("div",{className:"rank-grid grid grid-cols-2","aria-label":`${a} ${U(b)}のランク集計`,children:au.map(({rank:_,count:Y})=>H("button",{...filterButton("rank",_.key,"ランク"+_.label,Y),className:"table-filter flex min-h-[22px] items-center justify-between rounded-md bg-[var(--surface2)] px-1.5 py-px",title:`ランク${_.label}：${Y}譜面`,children:[p(ac,{rank:_.key}),p("span",{className:"rank-count font-black tabular-nums",children:Y})]},_.key))})]})]}),p("div",{className:"mt-1.5 grid grid-cols-[repeat(13,minmax(0,1fr))]","aria-label":`${a} ${U(b)}のバッジ集計`,children:[...B].reverse().map(({medal:_,count:Y})=>H("button",{...filterButton("lamp",_.key,_.key==="none"?"メダル未記録":_.label,Y),className:"table-filter flex flex-col items-center leading-none",title:`${_.label}：${Y}譜面`,children:[p(lu,{medal:_,size:16}),p("span",{className:"mt-0.5 text-[10px] font-black tabular-nums",children:Y})]},_.key))}),H("div",{className:"mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1",children:[acSide?acLink:tableScope,...statusButtons(failed,nu),n&&p("span",{className:"ml-auto flex flex-wrap items-center gap-x-2 gap-y-0.5",role:"img","aria-label":`バッジ枠の色分け：${ka.map((_)=>_.label).join("・")}`,title:"バッジの枠の色で難易度を判別します",children:ka.map((_)=>H("span",{"aria-hidden":"true",className:"flex items-center gap-1 text-[10px] font-black leading-none",children:[p("span",{className:"h-3 w-3 rounded-[3px] border-2 bg-[var(--surface)]",style:{borderColor:_.color}}),_.label]},_.key))})]})]})]}),filterChip(visible.length),
     filter&&visible.length===0?p("p",{className:"py-10 text-center text-sm text-[var(--dim)]",children:"該当する譜面はありません。"}):
     visible.length===0?p("p",{className:"py-10 text-center text-sm text-[var(--dim)]",children:R.length===0?"条件に合う譜面がありません。Lv範囲を広げるか解除してください。":"このLvに所持譜面がありません。「未所持も表示」に切り替えると全譜面が見られます。"}):$o.map((_,Y)=>H("div",{className:`relative ${Y===0?"mt-2":"mt-[2px]"}`,children:[H("div",{"aria-hidden":"true",title:`非公式難易度 ${_.bandNames.length>0?`${_.bandNames.join("・")} `:""}${_.key}（${_.items.length}譜面）`,className:"absolute inset-y-0 left-0 flex w-[20px] flex-col items-center justify-center rounded-[4px] text-center text-white",style:{background:_.color},children:[_.bandNames.map((rl)=>p("span",{className:`whitespace-nowrap font-black leading-none ${_.bandNames.length>1?"text-[6px] tracking-tighter":rl.length>=3?"text-[6.5px] tracking-tighter":rl.length===2?"text-[8px] tracking-tighter":"text-[9px]"}`,children:rl},rl)),p("span",{className:`whitespace-nowrap font-black leading-none tabular-nums tracking-tighter ${_.bandNames.length>1?"text-[7px]":_.center===null&&_.key.length>=3?"text-[7.5px]":"text-[8px]"}`,children:_.key})]}),p("ul",{"aria-label":`${a} ${U(b)}・非公式難易度 ${_.bandNames.length>0?`${_.bandNames.join("・")} `:""}${_.key}の譜面一覧（${_.items.length}譜面）`,className:"ml-[21px] grid min-w-0 content-start items-start grid-cols-4 gap-[2px] min-[480px]:grid-cols-5",children:_.items.map((rl)=>p(Rg,{song:rl.song,acSide,difficulty:rl.difficulty,showDifficultyFrame:n,onEdit:()=>onEdit(rl)},jl(rl)))})]},_.key))]})}function Rg({song:l,difficulty:a,acSide,showDifficultyFrame:n=!1,onEdit}){
-  if(l.ac&&!l.acShared)return p(ArcadeCard,{song:l,difficulty:a,compact:true,framed:n,acSide});
+  if(l.ac&&!l.acShared)return p(ArcadeCard,{song:l,difficulty:a,compact:true,framed:n});
   const showArcade=acSide&&acCommonIds.has(l.id);
   const arcadeBadge=showArcade&&(l.acRecord?p(ArcadeBadge,{record:l.acRecord,compact:true,framed:n}):
     p("span",{className:"ac-tag ac-empty",style:arcadeFrame(a,true,n),role:"img","aria-label":l.title+"のAC未記録",title:"AC未記録",
