@@ -40,7 +40,7 @@ small{color:#b1c9dc}
 <h2>取り込み方</h2>
 <ol>
 <li><a href="https://p.eagate.573.jp/game/popn/popn29/playdata/index.html" target="_blank" rel="noopener">公式サイト</a>でログインし、曲データのLv別一覧を開きます。</li>
-<li>公式サイトを開いたまま、Chromeのアドレスバーに「ポップンACコピー」と入力し、候補のブックマークを選びます。画面に「成績を取得中」と出ます。</li>
+<li>公式サイトを開いたまま、Chromeのアドレスバーに「ポップンACコピー」と入力し、候補のブックマークを選びます。「Lv46〜50をまとめて取得」か、単独のLvを選びます。</li>
 <li>公式サイトの「成績をコピー」を押してから「チェッカーを開く」を押します。</li>
 <li>「コピーした成績を読み込む」で点数・メダル・ランクを確認します。</li>
 </ol>
@@ -214,7 +214,9 @@ function showScores(result) {
     }));
     const matched=pending.length;
     const only=rows.filter(row=>row.match?.song.ac).length;
-    statusLine.textContent='Lv'+rows[0].level+'　照合済み '+matched+'件（AC限定 '+only+'件）・未照合 '+(rows.length-matched)+'件';
+    const levels=[...new Set(result.levels.map(item=>item.lv))].sort((a,b)=>a-b);
+    const label=levels.length===1?'Lv'+levels[0]:levels.length===5&&levels[0]===46&&levels[4]===50?'Lv46〜50':levels.map(lv=>'Lv'+lv).join('・');
+    statusLine.textContent=label+'　照合済み '+matched+'件（AC限定 '+only+'件）・未照合 '+(rows.length-matched)+'件';
     byId('saveArea').hidden=false;
     try {
       const {added,updated}=changes();
