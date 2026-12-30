@@ -216,7 +216,7 @@ function showScores(result) {
     const only=rows.filter(row=>row.match?.song.ac).length;
     const levels=[...new Set(result.levels.map(item=>item.lv))].sort((a,b)=>a-b);
     const label=levels.length===1?'Lv'+levels[0]:levels.length===5&&levels[0]===46&&levels[4]===50?'Lv46〜50':levels.map(lv=>'Lv'+lv).join('・');
-    statusLine.textContent=label+'　照合済み '+matched+'件（AC限定 '+only+'件）・未照合 '+(rows.length-matched)+'件';
+    statusLine.textContent=label+'　照合済み '+matched+'件（ACのみ '+only+'件）・未照合 '+(rows.length-matched)+'件';
     byId('saveArea').hidden=false;
     try {
       const {added,updated}=changes();
@@ -239,7 +239,7 @@ function renderRows(rows) {
       title.textContent=row.title;
       const detail=document.createElement('span');
       const difficulty=row.difficulty||row.match?.difficulty;
-      const label=difficulty ? 'Lv'+row.level+' '+xl(difficulty)+((row.ac||row.match?.song.ac)?'・AC限定':'') : '未照合';
+      const label=difficulty ? 'Lv'+row.level+' '+xl(difficulty)+((row.ac||row.match?.song.ac)?'・ACのみ':'') : '未照合';
       if (!difficulty) detail.className='missing';
       detail.textContent=[label,row.score.toLocaleString('ja-JP'),row.medal||'メダル不明',row.rank||'ランク不明'].join('　');
       item.append(title,detail);
