@@ -34,11 +34,13 @@ function parseScorePage(bytes) {
 }
 
 async function sendArcadeScores() {
-  if (location.origin !== 'https://p.eagate.573.jp' || !location.pathname.startsWith('/game/popn/popn29/')) {
+  const edition = location.pathname.match(/^\/game\/popn\/(popn29|jamfizz)\//)?.[1];
+  if (location.origin !== 'https://p.eagate.573.jp' || !edition) {
     alert('ポップン公式サイトのプレーデータ画面で実行してください。');
     return;
   }
-  const path = '/game/popn/popn29/playdata/mu_lv.html';
+  const path = '/game/popn/'+edition+'/playdata/mu_lv.html';
+  const game = edition === 'jamfizz' ? 'Jam&Fizz' : 'High☆Cheers!!';
   const current = location.pathname === path ? new URL(location.href).searchParams.get('lv') : null;
   const single = Number(current);
   const previous = document.getElementById('popn-ac-progress');
@@ -52,7 +54,7 @@ async function sendArcadeScores() {
   const buttonStyle = 'display:block;box-sizing:border-box;width:100%;min-height:48px;border:0;border-radius:12px;text-align:center;font:700 16px/1.5 system-ui,sans-serif;padding:12px;margin:12px 0 0;text-decoration:none;cursor:pointer';
   const heading = document.createElement('h2');
   heading.style.cssText = 'margin:0;text-align:center;color:#a9bfd1;font:700 14px/1.5 system-ui,sans-serif';
-  heading.textContent = 'ACスコア';
+  heading.textContent = game+'　ACスコア';
   const info = document.createElement('p');
   info.style.cssText = 'margin:8px 0 20px;text-align:center;font:800 22px/1.5 system-ui,sans-serif;color:white';
   info.textContent = '取得するレベル';
@@ -91,9 +93,9 @@ async function sendArcadeScores() {
   }
   async function collect(levels) {
     const label = levels.length===1 ? 'Lv'+levels[0] : 'Lv46〜50';
-    heading.textContent = 'ACスコア　'+label;
+    heading.textContent = game+'　'+label;
     panel.replaceChildren(heading,info,exit);
-    const result = {app:'popn-ac-scores',version:1,timestamp:Date.now(),levels:[]};
+    const result = {app:'popn-ac-scores',version:1,edition,timestamp:Date.now(),levels:[]};
     let lv, page;
     try {
       for (lv of levels) {
